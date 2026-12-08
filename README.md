@@ -1,5 +1,9 @@
 # Deploy and Host
 
+![Buzz channel UI](assets/screenshot.png)
+
+*Screenshot from the upstream Buzz project.*
+
 ## About Hosting
 
 Buzz Relay is a Nostr relay with built-in Git hosting over Nostr (NIP-89). It lets you push and pull Git repositories through the Nostr protocol, with media uploads stored on S3-compatible object storage.

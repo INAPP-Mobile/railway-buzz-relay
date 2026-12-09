@@ -3,7 +3,7 @@
 # Railway build for Buzz Relay — single-stage cargo build.
 # Clones upstream buzz repo and compiles from source.
 
-FROM rust:1.99.0-bookworm AS builder
+FROM rust:1.100.1-bookworm AS builder
 WORKDIR /build
 RUN apt-get update && apt-get install -y git ca-certificates
 # Pin upstream to a fixed commit: floating main broke fresh builds on

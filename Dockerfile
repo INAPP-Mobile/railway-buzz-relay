@@ -6,7 +6,14 @@
 FROM rust:1.99.0-bookworm AS builder
 WORKDIR /build
 RUN apt-get update && apt-get install -y git ca-certificates
-RUN git clone --depth 1 --branch main https://github.com/block/buzz.git .
+# Pin upstream to a fixed commit: floating main broke fresh builds on
+# 2026-12-09 (web build gained an invite-preview-media plugin expecting
+# previews/ assets the web-builder stage did not copy). Bump deliberately.
+ARG BUZZ_COMMIT=25f18d6a3c7f911e1923ad0eb7fdc81c33e2a5a8
+RUN git init -q . \
+    && git remote add origin https://github.com/block/buzz.git \
+    && git fetch -q --depth 1 origin "$BUZZ_COMMIT" \
+    && git checkout -q --detach FETCH_HEAD
 RUN cargo build --release -p buzz-relay -p buzz-admin -p buzz-pair-relay
 
 FROM node:26-bookworm-slim AS web-builder
@@ -18,6 +25,7 @@ COPY --from=builder /build/web/package.json web/
 COPY --from=builder /build/admin-web/package.json admin-web/
 RUN pnpm install --frozen-lockfile --filter buzz-web --filter buzz-admin-web
 COPY --from=builder /build/web/ web/
+COPY --from=builder /build/previews/ previews/
 COPY --from=builder /build/admin-web/ admin-web/
 RUN pnpm -C web build && pnpm -C admin-web build
 
